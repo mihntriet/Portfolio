@@ -21,6 +21,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - run: bash tests/deploy-image.test.sh
       - run: npm run build
 
   container-smoke:
@@ -37,6 +38,8 @@ jobs:
           grep -q 'Doan Minh Triet' "$RUNNER_TEMP/portfolio-home.html"
           curl --retry 10 --retry-all-errors --retry-delay 1 --retry-max-time 30 --max-time 5 --fail --silent --show-error --output "$RUNNER_TEMP/portfolio-projects.html" http://127.0.0.1:8080/projects
           grep -q 'Doan Minh Triet' "$RUNNER_TEMP/portfolio-projects.html"
+          curl --fail --silent --show-error --output "$RUNNER_TEMP/portfolio-cv.pdf" http://127.0.0.1:8080/Doan-Minh-Triet-CV.pdf
+          head -c 5 "$RUNNER_TEMP/portfolio-cv.pdf" | grep -q '%PDF-'
       - name: Show container diagnostics on failure
         if: failure()
         run: |
@@ -59,6 +62,8 @@ jobs:
     needs: [quality, container-smoke]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      image_ref: ${{ steps.publish.outputs.image_ref }}
     permissions:
       contents: read
       packages: write
@@ -77,6 +82,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Tag and publish the verified image
+        id: publish
         shell: bash
         run: |
           set -euo pipefail
@@ -86,4 +92,41 @@ jobs:
           docker push "${image}:${tag}" | tee "$RUNNER_TEMP/portfolio-push.log"
           digest="$(sed -nE 's/^.*digest: (sha256:[0-9a-f]{64}).*$/\1/p' "$RUNNER_TEMP/portfolio-push.log" | tail -n 1)"
           test -n "$digest"
+          printf 'image_ref=%s@%s\n' "$image" "$digest" >> "$GITHUB_OUTPUT"
           printf '### Verified container image\n\n`%s@%s`\n\nCommit: `%s`\n' "$image" "$digest" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy verified image to EC2
+    needs: publish-image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CD_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: production
+    concurrency:
+      group: portfolio-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate deployment settings
+        env:
+          IMAGE_REF: ${{ needs.publish-image.outputs.image_ref }}
+          EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+        run: |
+          test -n "$AWS_ROLE_ARN" && test -n "$AWS_REGION" && test -n "$EC2_INSTANCE_ID"
+          [[ "$IMAGE_REF" =~ ^ghcr\.io/mihntriet/portfolio@sha256:[0-9a-f]{64}$ ]]
+      - name: Request short-lived AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v6.3.1
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Deploy by digest through Systems Manager
+        env:
+          IMAGE_REF: ${{ needs.publish-image.outputs.image_ref }}
+          EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+        run: bash scripts/ssm-deploy.sh "$IMAGE_REF" "$EC2_INSTANCE_ID" "$AWS_REGION"

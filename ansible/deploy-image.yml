@@ -125,6 +125,18 @@
             that: "'Doan Minh Triet' in homepage.content"
             fail_msg: "The HTTP response did not contain the expected portfolio page."
 
+        - name: Verify the CV is served as a PDF
+          ansible.builtin.uri:
+            url: http://127.0.0.1:8080/Doan-Minh-Triet-CV.pdf
+            status_code: 200
+          register: cv_pdf
+          changed_when: false
+
+        - name: Verify the response is a PDF rather than the SPA fallback
+          ansible.builtin.assert:
+            that: "cv_pdf.content_type | default('') is search('application/pdf')"
+            fail_msg: "The CV URL did not serve a PDF."
+
       rescue:
         - name: Restore the previous container image when available
           community.docker.docker_container:

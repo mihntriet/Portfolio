@@ -6,6 +6,8 @@ dist
 Dockerfile
 .dockerignore
 ansible/
+docs/
+scripts/
 .github/
 .ssh/
 .aws/

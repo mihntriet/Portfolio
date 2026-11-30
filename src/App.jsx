@@ -1,32 +1,24 @@
-import NeonGridBackground from './components/NeonGridBackground'
-import Navbar from './components/Navbar'
-import HeroSection from './components/HeroSection'
-import AboutSection from './components/AboutSection'
-import SkillsSection from './components/SkillsSection'
-import ProjectsSection from './components/ProjectsSection'
-import ContactSection from './components/ContactSection'
-import Footer from './components/Footer'
+import SiteHeader from './components/SiteHeader'
+import Hero from './components/Hero'
+import CaseStudy from './components/CaseStudy'
+import Skills from './components/Skills'
+import About from './components/About'
+import Contact from './components/Contact'
+import SiteFooter from './components/SiteFooter'
 
 export default function App() {
   return (
-    <div className="relative min-h-screen">
-      {/* Global neon grid background + data pipelines */}
-      <NeonGridBackground />
-
-      {/* Navigation */}
-      <Navbar />
-
-      {/* Main content */}
-      <main className="relative z-10">
-        <HeroSection />
-        <AboutSection />
-        <SkillsSection />
-        <ProjectsSection />
-        <ContactSection />
+    <div className="site-shell">
+      <a className="skip-link" href="#main">Skip to content</a>
+      <SiteHeader />
+      <main id="main">
+        <Hero />
+        <CaseStudy />
+        <Skills />
+        <About />
+        <Contact />
       </main>
-
-      {/* Footer */}
-      <Footer />
+      <SiteFooter />
     </div>
   )
 }

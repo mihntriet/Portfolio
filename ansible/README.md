@@ -151,3 +151,7 @@ Replace `REPLACE_WITH_DIGEST` with the **64 hexadecimal characters** after `sha2
 The playbook checks that the existing container is Ansible-managed, pulls the selected image only when missing, starts it on port 8080, and checks the homepage. If the switch or HTTP check fails, it attempts to restore the previous container image and reports a failed deployment. The old `ansible/deploy.yml` deploys your local workspace; use `deploy-image.yml` for repeatable releases from CI.
 
 Run the same `deploy-image.yml` command a second time with the same digest to check idempotence. For the [recorded release](CASE_STUDY.md#verified-image-promotion), the first run reported `changed=4` and the second `changed=0`, with no failed tasks. The public HTTP check also returned 200.
+
+## 6. Enable gated CD after the manual release
+
+The GitHub Actions workflow includes a `deploy` job that waits for approval in the `production` environment and uses AWS OIDC plus Systems Manager to deploy the image digest. It is skipped until the repository variable `CD_ENABLED=true` is set. Follow [the CD setup guide](../docs/CD_SETUP.md) to configure the EC2 instance role, GitHub OIDC role, environment, and variables. Keep this Ansible playbook as the manual fallback.
