@@ -15,6 +15,10 @@ The [deployment case study](ansible/CASE_STUDY.md) records the [first successful
 
 The [CD setup guide](docs/CD_SETUP.md) documents the `Production` approval gate, scoped OIDC role, Systems Manager command, and `CD_ENABLED` switch. The workflow also runs deployment safety checks against a simulated Docker host before publishing an image.
 
+## Terraform learning lab
+
+The [isolated EC2 lab](terraform/lab-ec2/README.md) contains Terraform configuration and a create, verify, update, and destroy exercise. It has not yet been applied, so Terraform remains a learning item rather than a claimed production skill.
+
 ## Stack
 
 - Site: React 19, Vite, semantic HTML, and a small CSS theme.

@@ -20,6 +20,18 @@ dist-ssr
 .aws/
 ansible/inventory.ini
 
+# Terraform local state and generated files
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+*.tfbackend
+.terraform.tfstate.lock.info
+crash.log
+crash.*.log
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
