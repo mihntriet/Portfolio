@@ -190,6 +190,14 @@ a:focus-visible, button:focus-visible {
 .case-footer p { margin: 0; color: var(--muted); font-size: 0.87rem; line-height: 1.6; }
 .case-footer strong { color: var(--ink); }
 
+.lab-summary { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-top: 42px; padding-top: 26px; border-top: 1px solid var(--line); }
+.lab-summary > div { max-width: 720px; }
+.lab-summary .eyebrow { margin: 0 0 8px; }
+.lab-summary h3 { margin: 0 0 8px; font-size: 1.25rem; line-height: 1.35; }
+.lab-summary p:not(.eyebrow) { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.lab-summary p.lab-result { margin-top: 9px; color: var(--ink); font-family: var(--mono); font-weight: 700; }
+.lab-summary > a { flex: 0 0 auto; color: var(--accent); font-size: 0.92rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
 .skill-list li { display: flex; justify-content: space-between; align-items: start; gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .skill-list li a { margin-top: 2px; color: var(--accent); font-size: 0.86rem; font-weight: 700; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
 .learning-list li { display: block; }
@@ -219,6 +227,7 @@ a:focus-visible, button:focus-visible {
   .hero-note { max-width: 600px; align-self: auto; }
   .case-grid, .skills-columns, .case-footer, .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 38px; }
   .case-links { margin-bottom: 42px; }
+  .lab-summary { align-items: start; flex-direction: column; }
 }
 
 @media (max-width: 520px) {

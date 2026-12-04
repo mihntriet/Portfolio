@@ -21,7 +21,7 @@ test('hands-on skills have evidence and learning goals stay separate', () => {
   for (const skill of siteContent.skills.practiced) {
     assert.ok(skill.href?.startsWith(`${siteContent.repository}/`), `${skill.name} needs evidence`)
   }
-  assert.ok(learning.has('Terraform'))
+  assert.ok(practiced.has('Terraform'))
   assert.ok(learning.has('Kubernetes'))
   for (const skill of practiced) assert.ok(!learning.has(skill), `${skill} appears in both groups`)
 })
