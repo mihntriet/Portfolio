@@ -50,6 +50,16 @@ export default function CaseStudy() {
           </div>
           <p><strong>Current limits.</strong> {project.limits}</p>
         </div>
+
+        <article className="lab-summary" aria-labelledby="terraform-lab-title">
+          <div>
+            <p className="eyebrow">Infrastructure lab</p>
+            <h3 id="terraform-lab-title">{siteContent.terraformLab.title}</h3>
+            <p>{siteContent.terraformLab.summary}</p>
+            <p className="lab-result">{siteContent.terraformLab.result}</p>
+          </div>
+          <a href={siteContent.terraformCaseStudy} target="_blank" rel="noopener noreferrer">Read the Terraform case study ↗</a>
+        </article>
       </div>
     </section>
   )

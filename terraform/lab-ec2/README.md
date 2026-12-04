@@ -1,6 +1,6 @@
 # Terraform EC2 learning lab
 
-Status: configuration prepared; an AWS run has **not** been recorded yet. This lab is separate from the portfolio's running EC2 instance and its GitHub Actions CD workflow.
+Status: the lab was created, verified, updated, and destroyed on 2026-12-04. See the [recorded results](CASE_STUDY.md). This lab is separate from the portfolio's running EC2 instance and its GitHub Actions CD workflow.
 
 ## What it creates
 
@@ -12,7 +12,7 @@ The lab uses the public Amazon Linux AMI parameter and assigns a public IPv4 add
 
 ## Prerequisites
 
-Use one authenticated AWS CLI environment throughout the exercise. AWS CloudShell is suitable because it already has your console credentials. The directory holding `terraform.tfstate` must remain available until the lab is destroyed. If Terraform is missing, install it using the [official instructions](https://developer.hashicorp.com/terraform/install). Do not put AWS access keys in this repository. CloudShell has only 1 GB of persistent home storage, so keep the Terraform binary and downloaded provider under `/tmp` while keeping this repository and its state under your home directory. After a new CloudShell session, reinstall the CLI if necessary, export `TF_DATA_DIR` again, and rerun `terraform init` in the **same repository directory** before using the state.
+Use one authenticated AWS CLI environment throughout the exercise. AWS CloudShell is suitable because it already has your console credentials. Run Terraform as `cloudshell-user` in CloudShell; EC2 Instance Connect opens a different shell on the server. The directory holding `terraform.tfstate` must remain available until the lab is destroyed. If Terraform is missing, install it using the [official instructions](https://developer.hashicorp.com/terraform/install). Do not put AWS access keys in this repository. CloudShell has only 1 GB of persistent home storage, so keep the Terraform binary and downloaded provider under `/tmp` while keeping this repository and its state under your home directory. After a new CloudShell session, reinstall the CLI if necessary, export `TF_DATA_DIR` again, and rerun `terraform init` in the **same repository directory** before using the state.
 
 The account needs permission to read EC2/VPC and the public SSM AMI parameter, and to create/delete EC2, security-group, IAM-role, policy-attachment, and instance-profile resources, including `iam:PassRole`. Before proceeding, review [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-create.html) and your account's billing limits. A budget notification is an alert; it does not automatically stop running EC2 resources. Confirm the default VPC exists in `ap-southeast-2`:
 
@@ -42,7 +42,7 @@ terraform show -no-color lab.tfplan
 
 The initial plan should create **six lab resources**: an IAM role, policy attachment, instance profile, security group, HTTPS egress rule, and EC2 instance. It must show **zero changes and zero deletions**. Data sources only read the default VPC, subnet IDs, AMI parameter, and IAM policy document. Stop and inspect any different plan.
 
-`terraform init` creates `.terraform.lock.hcl`. Commit that lock file with the `.tf` files after checking it. The local state, `.terraform/`, plan files, and `terraform.tfvars` are ignored by Git; do not upload them or paste their contents.
+The committed `.terraform.lock.hcl` pins the provider version and contains checksums for Linux and Windows. The local state, `.terraform/`, plan files, and `terraform.tfvars` are ignored by Git; do not upload them or paste their contents.
 
 ## Apply and verify
 
@@ -75,13 +75,13 @@ The command should report Amazon Linux 2023, `x86_64`, and an active agent. The 
 
 ## Practice one safe update
 
-In the local, ignored `terraform.tfvars`, change `lab_stage = "initial"` to `lab_stage = "verified"`. Then:
+Override the initial `lab_stage` value for this plan and subsequent checks:
 
 ```bash
-terraform plan -out=tag.tfplan
+terraform plan -var='lab_stage=verified' -out=tag.tfplan
 terraform show -no-color tag.tfplan
 terraform apply tag.tfplan
-terraform plan
+terraform plan -var='lab_stage=verified'
 ```
 
 The saved plan should show only tag updates, with no replacement or deletion. After applying, the final plan should say **No changes**.
@@ -91,7 +91,8 @@ The saved plan should show only tag updates, with no replacement or deletion. Af
 Keep the same working directory and state file. Review the destroy plan before applying it:
 
 ```bash
-terraform plan -destroy -out=destroy.tfplan
+terraform state show aws_instance.lab | grep LabStage
+terraform plan -destroy -var='lab_stage=verified' -out=destroy.tfplan
 terraform show -no-color destroy.tfplan
 terraform apply destroy.tfplan
 terraform state list

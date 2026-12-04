@@ -1,5 +1,6 @@
 const repository = 'https://github.com/mihntriet/Portfolio'
 const caseStudy = `${repository}/blob/main/ansible/CASE_STUDY.md`
+const terraformCaseStudy = `${repository}/blob/main/terraform/lab-ec2/CASE_STUDY.md`
 const verifiedRun = 'https://github.com/mihntriet/Portfolio/actions/runs/47340112277'
 
 export const siteContent = {
@@ -13,7 +14,13 @@ export const siteContent = {
   linkedin: 'https://linkedin.com/in/lio56',
   repository,
   caseStudy,
+  terraformCaseStudy,
   verifiedRun,
+  terraformLab: {
+    title: 'Terraform EC2 lifecycle lab',
+    summary: 'I provisioned a separate Amazon Linux 2023 EC2 instance with an IAM instance profile and a security group with no inbound rules. I verified SSM access, updated tags in place, and destroyed all six lab resources.',
+    result: '6 created · 4 updated · 6 destroyed',
+  },
   project: {
     title: 'A repeatable deployment for this portfolio',
     summary: 'I built a delivery path from a Git commit to an Nginx container on Amazon Linux 2023. The repository includes the workflow, Dockerfile, Ansible playbooks, and a record of the commands that ran.',
@@ -38,9 +45,9 @@ export const siteContent = {
       { name: 'Docker & Nginx', detail: 'Multi-stage image, container runtime, and SPA routing.', href: `${repository}/blob/main/Dockerfile` },
       { name: 'Ansible', detail: 'Host bootstrap and deployment pinned to an image digest.', href: `${repository}/blob/main/ansible/deploy-image.yml` },
       { name: 'GitHub Actions', detail: 'CI, GHCR publication, and reviewed OIDC/SSM deployment.', href: verifiedRun },
+      { name: 'Terraform', detail: 'Isolated EC2 lab: create, verify, update tags, and destroy.', href: terraformCaseStudy },
     ],
     learning: [
-      { name: 'Terraform', detail: 'Theory only. My first practical lab is still ahead.' },
       { name: 'Kubernetes', detail: 'Theory only. No deployment claim yet.' },
     ],
   },

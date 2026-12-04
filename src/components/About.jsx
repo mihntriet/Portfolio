@@ -15,7 +15,8 @@ export default function About() {
           </p>
           <p>
             I document the result of each lab, including what passed and what is still unfinished.
-            Terraform and Kubernetes are learning goals, not production experience I claim today.
+            I completed a separate Terraform EC2 lifecycle lab; this site&apos;s EC2 was set up manually.
+            Kubernetes remains a theory-only learning goal.
           </p>
           <a className="text-link" href={siteContent.resume} target="_blank" rel="noopener noreferrer">Read my CV ↗</a>
         </div>

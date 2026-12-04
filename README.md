@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/mihntriet/Portfolio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mihntriet/Portfolio/actions/workflows/ci.yml)
 
-A portfolio for DevOps internship applications, centered on one documented delivery project: this website. The page links directly to its source, CI run, deployment notes, and CV. It distinguishes tools I have used from Terraform and Kubernetes, which I am still learning.
+A portfolio for DevOps internship applications, centered on the delivery of this website. The page links to its source, CI run, deployment notes, a separate Terraform lab, and CV. Terraform is documented as a completed learning lab; Kubernetes remains theory.
 
 ## Delivery path
 
@@ -17,12 +17,13 @@ The [CD setup guide](docs/CD_SETUP.md) documents the `Production` approval gate,
 
 ## Terraform learning lab
 
-The [isolated EC2 lab](terraform/lab-ec2/README.md) contains Terraform configuration and a create, verify, update, and destroy exercise. It has not yet been applied, so Terraform remains a learning item rather than a claimed production skill.
+The [isolated EC2 lab](terraform/lab-ec2/README.md) contains the Terraform configuration and runbook. Its [case study](terraform/lab-ec2/CASE_STUDY.md) records the observed create, SSM verification, no-change plan, tag update, and cleanup. The live portfolio instance is not managed by Terraform.
 
 ## Stack
 
 - Site: React 19, Vite, semantic HTML, and a small CSS theme.
 - Delivery: GitHub Actions, GHCR, Docker, Nginx, Ansible, AWS EC2, IAM OIDC, and Systems Manager.
+- Infrastructure lab: Terraform, EC2, IAM instance profile, security group, and Systems Manager.
 - Contact: direct email, GitHub, and LinkedIn links.
 
 ## Run locally
