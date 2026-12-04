@@ -62,6 +62,12 @@ portfolio-ec2 : ok=10 changed=0 unreachable=0 failed=0 skipped=4 rescued=0 ignor
 
 This establishes idempotence for this image and host state. The rollback path is implemented but has not been exercised by an observed failure.
 
+## CD readiness check
+
+On 2026-12-04, [CI run `47321911987`](https://github.com/mihntriet/Portfolio/actions/runs/47321911987) passed lint, tests, build, the Docker HTTP smoke test, and GHCR publication. The CD job was deliberately skipped while the AWS access path was being prepared.
+
+The Amazon Linux 2023 instance now has an IAM instance profile with `AmazonSSMManagedInstanceCore`; Systems Manager reports it `Online`. A Run Command using `AWS-RunShellScript` completed with `Status: Success` and `uname -m` returned `x86_64`. GitHub's `Production` environment requires approval from the repository owner and accepts deployments from `main`. The AWS OIDC role trusts only that repository and environment and can send the shell document only to this instance. An automatic deployment has not yet been observed.
+
 ## Compatibility note
 
 The first two runs succeeded but warned that `community.docker` 5.4.0 does not support the WSL control node's Ansible 2.16.3. The repository now pins the compatible 4.8.9 collection in `requirements.yml`. After installing 4.8.9, the next two deployment runs completed without the collection compatibility warning. The final run also had no interpreter discovery warning; the inventory template explicitly selects `/usr/bin/python3` for Amazon Linux 2023.
