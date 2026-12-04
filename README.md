@@ -8,16 +8,17 @@ A portfolio for DevOps internship applications, centered on one documented deliv
 
 1. GitHub Actions runs lint, tests, Vite build, Docker build, and an HTTP smoke test.
 2. The tested image is published to GHCR on `main` with a commit tag and immutable digest.
-3. From Ubuntu in WSL, Ansible deploys that digest to Docker on Amazon Linux 2023 EC2 and checks the HTTP response.
+3. The `Production` environment waits for the repository owner's approval. GitHub Actions then assumes a scoped AWS role through OIDC and sends the digest to Amazon Linux 2023 EC2 through Systems Manager.
+4. The deployment checks the homepage and CV on EC2. The Ansible digest playbook remains a manual fallback.
 
-The [deployment case study](ansible/CASE_STUDY.md) records observed runs, including an unchanged second deployment (`changed=0`). The [EC2 guide](ansible/README.md) covers the inventory, bootstrap, image promotion, and rollback procedure. Deployment is currently started manually. The public endpoint is an HTTP lab on port 8080; HTTPS remains future work.
+The [deployment case study](ansible/CASE_STUDY.md) records the [first successful gated CD run](https://github.com/mihntriet/Portfolio/actions/runs/47340112277), public HTTP and PDF checks, and an unchanged second Ansible deployment (`changed=0`). The [EC2 guide](ansible/README.md) covers bootstrap, manual image promotion, and recovery. The public endpoint is an HTTP lab on port 8080; HTTPS remains future work.
 
-The [CD setup guide](docs/CD_SETUP.md) describes the GitHub Actions deployment job. It is gated by the `production` environment and stays disabled until `CD_ENABLED=true` is configured after AWS Systems Manager and OIDC are ready. The workflow also runs deployment safety checks against a fake Docker host before publishing an image.
+The [CD setup guide](docs/CD_SETUP.md) documents the `Production` approval gate, scoped OIDC role, Systems Manager command, and `CD_ENABLED` switch. The workflow also runs deployment safety checks against a simulated Docker host before publishing an image.
 
 ## Stack
 
 - Site: React 19, Vite, semantic HTML, and a small CSS theme.
-- Delivery: GitHub Actions, GHCR, Docker, Nginx, Ansible, and AWS EC2.
+- Delivery: GitHub Actions, GHCR, Docker, Nginx, Ansible, AWS EC2, IAM OIDC, and Systems Manager.
 - Contact: direct email, GitHub, and LinkedIn links.
 
 ## Run locally
@@ -37,7 +38,7 @@ npm run build
 
 The current CV is served from `public/Doan-Minh-Triet-CV.pdf`. When it is updated, replace that file and check the site's CV link.
 
-## Deploy
+## Manual deployment fallback
 
 Follow [the EC2 guide](ansible/README.md) for credentials and inventory setup. Once CI publishes a new image, copy its digest from the workflow summary and run the digest-based deployment from WSL:
 

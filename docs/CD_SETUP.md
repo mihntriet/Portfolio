@@ -1,12 +1,12 @@
 # EC2 deployment from GitHub Actions
 
-This repository publishes a tested image to GHCR. When CD is enabled, the same workflow waits for approval in the existing `Production` environment, assumes a short-lived AWS role through GitHub OIDC, and asks Systems Manager to deploy the image **by digest** to one EC2 instance. The EC2 host does not need an inbound SSH rule for GitHub runners.
+This repository publishes a tested image to GHCR. The workflow waits for approval in the existing `Production` environment, assumes a short-lived AWS role through GitHub OIDC, and asks Systems Manager to deploy the image **by digest** to one EC2 instance. The EC2 host does not need an inbound SSH rule for GitHub runners.
 
-The deploy job is disabled until the repository variable `CD_ENABLED` is set to `true`. Configure the items below first. Keep `ansible/deploy-image.yml` as the manual deployment path from WSL.
+CD is enabled with the repository variable `CD_ENABLED=true`. Set it to `false` to pause deployment. To recreate this setup in another account, configure the items below before enabling it. Keep `ansible/deploy-image.yml` as the manual deployment path from WSL.
 
-## 1. Release the current site manually once
+## 1. Manual release fallback
 
-Commit and push the current site changes. Wait for the quality, container smoke, and publish jobs to succeed. Copy the `ghcr.io/mihntriet/portfolio@sha256:...` reference from the run summary. From WSL, deploy and then repeat the same command:
+After the quality, container smoke, and publish jobs succeed, copy the `ghcr.io/mihntriet/portfolio@sha256:...` reference from the run summary. From WSL, deploy and then repeat the same command:
 
 ```bash
 ansible-playbook -i ansible/inventory.ini ansible/deploy-image.yml \
@@ -81,7 +81,7 @@ Add these **environment variables** to `Production`:
 | `EC2_INSTANCE_ID` | The one target `i-...` instance |
 | `AWS_ROLE_ARN` | ARN of the scoped GitHub OIDC role |
 
-Finally, in **Settings → Secrets and variables → Actions → Variables**, set the **repository variable** `CD_ENABLED=true`. The deploy job is skipped while this variable is absent or different from `true`. Set it only after the instance, IAM role, and environment are ready.
+Finally, in **Settings → Secrets and variables → Actions → Variables**, set the **repository variable** `CD_ENABLED=true`. The deploy job is skipped while this variable is absent or different from `true`. Set it only after the instance, IAM role, and environment are ready. This repository has all three environment variables configured and CD enabled.
 
 ## 5. Verify a release
 
@@ -89,4 +89,4 @@ Push a change to `main`. The workflow must pass quality and Docker smoke checks,
 
 The on-host script checks the digest and CPU architecture, rejects an unrelated container, tests the new image on a temporary loopback port, then switches port 8080. It checks the homepage and CV. A failed candidate leaves the current site untouched. If the check after cutover fails, it attempts to restore the previous local image and marks the job failed. A repeat with the same healthy image reports `changed=0`.
 
-Record the successful run URL, digest, SSM command ID, and public HTTP checks in `ansible/CASE_STUDY.md`. Test the failure path in a controlled lab before claiming rollback has been observed in production. The existing Ansible playbook remains available to deploy or restore a known digest manually.
+The [first successful reviewed deployment](https://github.com/mihntriet/Portfolio/actions/runs/47340112277) and its digest, SSM command ID, and public HTTP checks are recorded in `ansible/CASE_STUDY.md`. Test the failure path in a controlled lab before claiming rollback has been observed in production. The existing Ansible playbook remains available to deploy or restore a known digest manually.

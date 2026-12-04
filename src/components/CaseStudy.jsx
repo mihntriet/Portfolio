@@ -15,7 +15,7 @@ export default function CaseStudy() {
         <div className="case-links" aria-label="Project links">
           <a href={siteContent.repository} target="_blank" rel="noopener noreferrer">Source repository ↗</a>
           <a href={siteContent.caseStudy} target="_blank" rel="noopener noreferrer">Full deployment case study ↗</a>
-          <a href={siteContent.verifiedCiRun} target="_blank" rel="noopener noreferrer">GitHub Actions run ↗</a>
+          <a href={siteContent.verifiedRun} target="_blank" rel="noopener noreferrer">GitHub Actions run ↗</a>
         </div>
 
         <div className="case-grid">

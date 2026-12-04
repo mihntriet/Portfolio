@@ -128,7 +128,7 @@ If the playbook passes and the EC2 security group permits port 8080, open `http:
 
 The `publish-image` GitHub Actions job runs only after both CI jobs succeed on a push to `main`. It loads the exact image that passed the container smoke test, tags it `sha-<commit SHA>`, pushes it to GHCR, and writes the image's **digest** to the run summary. A digest identifies the exact image; a tag can be moved by a later build. The job uses the workflow's `GITHUB_TOKEN`, so you do not need to add a publishing secret.
 
-For each release, open **GitHub → Actions → CI → newest run**. Confirm all three jobs are green. Copy the full `ghcr.io/mihntriet/portfolio@sha256:...` value from **Verified container image** in the run summary. The image build currently targets `linux/amd64`; `ansible/deploy-image.yml` stops before deployment if the EC2 CPU is not `x86_64`.
+For each release, open **GitHub → Actions → CI → newest run**. Confirm the three build and publish jobs are green; the fourth deployment job requires `Production` approval. Copy the full `ghcr.io/mihntriet/portfolio@sha256:...` value from **Verified container image** in the run summary if you need a manual deployment. The image build currently targets `linux/amd64`; `ansible/deploy-image.yml` stops before deployment if the EC2 CPU is not `x86_64`.
 
 The recorded image for this project was accessible to an anonymous registry request, so it was deployed from WSL without a token:
 
@@ -152,6 +152,6 @@ The playbook checks that the existing container is Ansible-managed, pulls the se
 
 Run the same `deploy-image.yml` command a second time with the same digest to check idempotence. For the [recorded release](CASE_STUDY.md#verified-image-promotion), the first run reported `changed=4` and the second `changed=0`, with no failed tasks. The public HTTP check also returned 200.
 
-## 6. Enable gated CD after the manual release
+## 6. Gated CD and manual fallback
 
-The GitHub Actions workflow includes a `deploy` job that waits for approval in the `production` environment and uses AWS OIDC plus Systems Manager to deploy the image digest. It is skipped until the repository variable `CD_ENABLED=true` is set. Follow [the CD setup guide](../docs/CD_SETUP.md) to configure the EC2 instance role, GitHub OIDC role, environment, and variables. Keep this Ansible playbook as the manual fallback.
+The GitHub Actions workflow now deploys after approval in the `Production` environment. It uses AWS OIDC and Systems Manager to deploy the tested image digest. The repository variable `CD_ENABLED=true` enables the job; set it to `false` to pause CD. Follow [the CD setup guide](../docs/CD_SETUP.md) to recreate the EC2 instance role, GitHub OIDC role, environment, and variables. Keep this Ansible playbook as the manual fallback.
