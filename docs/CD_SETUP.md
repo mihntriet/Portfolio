@@ -1,6 +1,6 @@
 # EC2 deployment from GitHub Actions
 
-This repository publishes a tested image to GHCR. When CD is enabled, the same workflow waits for approval in the `production` environment, assumes a short-lived AWS role through GitHub OIDC, and asks Systems Manager to deploy the image **by digest** to one EC2 instance. The EC2 host does not need an inbound SSH rule for GitHub runners.
+This repository publishes a tested image to GHCR. When CD is enabled, the same workflow waits for approval in the existing `Production` environment, assumes a short-lived AWS role through GitHub OIDC, and asks Systems Manager to deploy the image **by digest** to one EC2 instance. The EC2 host does not need an inbound SSH rule for GitHub runners.
 
 The deploy job is disabled until the repository variable `CD_ENABLED` is set to `true`. Configure the items below first. Keep `ansible/deploy-image.yml` as the manual deployment path from WSL.
 
@@ -37,7 +37,7 @@ In IAM, add `https://token.actions.githubusercontent.com` as an OIDC provider wi
     "Condition": {
       "StringEquals": {
         "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-        "token.actions.githubusercontent.com:sub": "repo:mihntriet/Portfolio:environment:production"
+        "token.actions.githubusercontent.com:sub": "repo:mihntriet/Portfolio:environment:Production"
       }
     }
   }]
@@ -67,13 +67,13 @@ Attach this permissions policy to that role. Replace `REGION`, `ACCOUNT_ID`, and
 }
 ```
 
-GitHub's [AWS OIDC guide](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws) explains the `aud` and `sub` conditions. The environment name in the trust policy must match `production` exactly. Do not create a long-lived AWS access key for this workflow.
+GitHub's [AWS OIDC guide](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws) explains the `aud` and `sub` conditions. The environment name in the trust policy must match `Production` exactly. This repository was created before July 15, 2026 and currently uses the default name-based OIDC subject; recheck the trust policy if the repository opts in to immutable subjects or is renamed or transferred. Do not create a long-lived AWS access key for this workflow.
 
 ## 4. Configure the GitHub deployment gate
 
-In this repository's **Settings → Environments**, create `production`. Restrict deployment to `main` and add your account as a required reviewer. For a one-person repository, leave **Prevent self-review** disabled so you can approve your own deployment. [GitHub environment guide](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
+In this repository's **Settings → Environments**, configure the existing `Production` environment. Restrict deployment to `main` and add your account as a required reviewer. For a one-person repository, leave **Prevent self-review** disabled so you can approve your own deployment. [GitHub environment guide](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
 
-Add these **environment variables** to `production`:
+Add these **environment variables** to `Production`:
 
 | Name | Value |
 | --- | --- |

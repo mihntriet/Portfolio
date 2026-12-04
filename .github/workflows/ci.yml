@@ -101,7 +101,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CD_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    environment: production
+    environment: Production
     concurrency:
       group: portfolio-production
       cancel-in-progress: false
